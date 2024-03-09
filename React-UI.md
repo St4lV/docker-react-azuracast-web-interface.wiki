@@ -128,7 +128,7 @@ export default Schedule;
 
 ### Header.js
 
-This component is a bus for every files in */src/Header/*, it propagate **Is-Mobile** to next components.
+This component is a bus for every files in [*/src/Header/*](https://github.com/St4lV/docker-react-azuracast-web-interface/wiki/React-UI#srcheader-files), it propagate **Is-Mobile** to next components.
 
 ```js
 import SocialIcons from "./Header/SocialIcons";

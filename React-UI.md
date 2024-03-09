@@ -504,7 +504,7 @@ import icon320kbps from './iconedebit3.png';
 export default Icon320kbps;
 ```
 
-## /src/AudioPlayer/ 
+## /src/AudioPlayer/ files
 
 ### AudioPlayerComp.js
 

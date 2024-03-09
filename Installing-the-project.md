@@ -146,3 +146,10 @@ server {
 ```
 Make sure to adapt to your case and symlink your file from */etc/nginx/sites-available* to */etc/nginx/sites-enabled*. Check if you can access both via http:// before running **Certbot**.
 
+---
+
+### React UI components details
+
+https://github.com/St4lV/docker-react-azuracast-web-interface/wiki/React-UI
+
+---

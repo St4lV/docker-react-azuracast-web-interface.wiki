@@ -153,7 +153,7 @@ export default Header;
 
 ### AudioPlayer.js
 
-This component is a bus for every files in [*/src/AudioPlayer/*](https://github.com/St4lV/docker-react-azuracast-web-interface/wiki/React-UI#srcaudioplayer), it propagate **Is-Mobile** to next components.
+This component is a bus for every files in [*/src/AudioPlayer/*](https://github.com/St4lV/docker-react-azuracast-web-interface/wiki/React-UI#srcaudioplayer-files), it propagate **Is-Mobile** to next components.
 
 ```js
 import AudioPlayerComp from "./AudioPlayer/AudioPlayerComp";

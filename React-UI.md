@@ -10,7 +10,7 @@ If you are here i'll assume you want to adapt this project to your own usage so 
 
 Main component, the root of all your components, you'll import your *App.css* here. The component will be directly used in */public/index.html* .
 
-```js
+```jsx
 import React from 'react';
 import './App.css';
 import UserAgent from './userAgentSwitch';

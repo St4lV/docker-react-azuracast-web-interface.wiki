@@ -4,7 +4,7 @@
 
 ## Before running project - Documentations
 
-This project is meant to be run with docker using 2 Docker containers :
+This project is meant to be run on the same server with docker using 2 Docker containers :
 
 - **Azuracast container :**
   - Check out this page of documentation : https://www.azuracast.com/docs/getting-started/installation/docker/

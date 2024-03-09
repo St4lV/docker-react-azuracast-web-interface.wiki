@@ -194,4 +194,263 @@ export default AudioPlayer
 
 ## /src/Header/ files
 
+---
+
+### AudioButtons.js
+
+This component change the bitrate of received flux by using mountpoints from Azuracast. Make sure to replace radio.tirnatek.fr to your actual **Azuracast Instance** domain.
+
+```js
+import React, { useState } from 'react';
+import Icon96kbps from './networkIcons/Icon96kbps';
+import Icon128kbps from './networkIcons/Icon128kbps';
+import Icon320kbps from './networkIcons/Icon320kbps';
+
+function AudioButtons({ isMobile }) {
+  const [showBitrateButtons, setShowBitrateButtons] = useState(false);
+  const [currentBitrate, setCurrentBitrate] = useState(<Icon128kbps />);
+
+  function toggleBitrateButtons() {
+    setShowBitrateButtons(!showBitrateButtons);
+  }
+
+  function handleButtonClick(event) {
+    const source = event.target.getAttribute('data-source');
+    const audioElement = document.getElementById('lecteurAudio');
+    audioElement.setAttribute('src', source);
+    audioElement.load();
+    audioElement.play();
+    setShowBitrateButtons(false);
+
+    // Dynamically set the current bitrate based on the clicked button
+    const iconComponent =
+      event.target.className === (isMobile ? 'mc1' : 'c1') ? (
+        <Icon96kbps />
+      ) : event.target.className === (isMobile ? 'mc2' : 'c2') ? (
+        <Icon128kbps />
+      ) : (
+        <Icon320kbps />
+      );
+
+    setCurrentBitrate(iconComponent);
+  }
+
+  return (
+    <div className={isMobile ? 'audioButton-mobile' : 'audioButton'}>
+      <p>Adapter le débit selon votre connexion</p>
+      <button className={isMobile ? 'default-bitrate-mobile' : 'default-bitrate'} onClick={toggleBitrateButtons}>
+        {currentBitrate}
+      </button>
+      {showBitrateButtons && (
+        <div className={isMobile ? 'bitrateOptions-mobile' : 'bitrateOptions'}>
+          <button className={isMobile ? 'mc1' : 'c1'} data-source="https://radio.tirnatek.fr/listen/tntr/tntr96.mp3" onClick={handleButtonClick}>
+            <Icon96kbps />
+          </button>
+          <button className={isMobile ? 'mc2' : 'c2'} data-source="https://radio.tirnatek.fr/listen/tntr/tntr128.mp3" onClick={handleButtonClick}>
+            <Icon128kbps />
+          </button>
+          <button className={isMobile ? 'mc3' : 'c3'} data-source="https://radio.tirnatek.fr/listen/tntr/tntr320.mp3" onClick={handleButtonClick}>
+            <Icon320kbps />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default AudioButtons;
+
+```
+
+---
+
+### SocialIcons.js
+
+This script add social networks icons to link to related accounts around this project. Hide an Volume control to PC users but not to Mobile users.
+
+```js
+import { useState } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faInstagram, faDiscord, faGithub } from '@fortawesome/free-brands-svg-icons';
+import { faBars } from '@fortawesome/free-solid-svg-icons';
+import VolumeControl from "./VolumeControl";
+import AudioButtons from './AudioButtons';
+
+function SocialIcons({ isMobile }) {
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+
+  const toggleDropdown = () => {
+    setIsDropdownOpen(prevState => !prevState);
+  };
+
+  return (
+    <div>
+      <div className={isMobile ? 'apb-barres-mobile' : 'apb-barres'}>
+        <div onClick={toggleDropdown}>
+          <FontAwesomeIcon icon={faBars} />
+        </div>
+      </div>
+      {isDropdownOpen && (
+        <div className={isMobile ? 'social-icons-mobile' : 'social-icons'}>
+          <div className="dropdown-content">
+            <div className="icons-container">
+              <a href="https://instagram.com/tirnatek" className="lieninsta" target="_blank" rel="noreferrer">
+                <div className="apb-insta">
+                  <FontAwesomeIcon icon={faInstagram} />
+                </div>
+              </a>
+              <a href="https://discord.gg/mCY6mPP7Gw" className="liendiscord" target="_blank" rel="noreferrer">
+                <div className="apb-discord">
+                  <FontAwesomeIcon icon={faDiscord} />
+                </div>
+              </a>
+              <a href="https://github.com/St4lV/docker-react-azuracast-web-interface" className="liengithub" target="_blank" rel="noreferrer">
+              <div className="apb-github">
+                  <FontAwesomeIcon icon={faGithub} />
+                </div>
+              </a>
+            </div>
+         </div>
+         <div className={isMobile ? 'volume-control-mobile' : 'bresil'}>
+         <VolumeControl isMobile={isMobile}/>
+        </div>
+          <AudioButtons isMobile={isMobile}/>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default SocialIcons;
+
+```
+
+---
+
+### TimeDisplay.js
+
+Get actual time, convert it to UTC+1 since the service in hosted in France for a french targeted public and display actual time.
+
+```js
+import React, { useState, useEffect } from 'react';
+
+function TimeDisplay() {
+  const [heureParis, setHeureParis] = useState('');
+
+  useEffect(() => {
+    const intervalID = setInterval(() => {
+      updateHeureParis();
+    }, 1000);
+
+    // Nettoyer l'intervalle lorsque le composant est démonté
+    return () => clearInterval(intervalID);
+  }, []);
+
+  function updateHeureParis() {
+    const date = new Date();
+    const options = { timeZone: 'Europe/Paris', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' };
+    const formattedHeureParis = date.toLocaleString('en-US', options);
+    setHeureParis(formattedHeureParis);
+  }
+
+  return (
+    <div>
+      <p><span id="heureParis">Heure actuelle: {heureParis}</span></p>
+    </div>
+  );
+}
+
+export default TimeDisplay;
+```
+
+---
+
+### VolumeControl(2).js
+
+The two versions are the same volume control module, one is for Mobile the other one for PCs Users
+This component control the volume from the received flux by possibility to bring from 0 to 100 and mute the volume on the website. 
+
+```js
+import React, { useState, useEffect } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faVolumeHigh, faVolumeLow, faVolumeXmark } from '@fortawesome/free-solid-svg-icons';
+
+function VolumeControl({ isMobile }) {
+  const [savedVolume, setSavedVolume] = useState(1);
+  const [currentVolume, setCurrentVolume] = useState(1);
+  const [isMuted, setIsMuted] = useState(false);
+
+  useEffect(() => {
+    const storedVolume = localStorage.getItem('savedVolume');
+    if (storedVolume !== null) {
+      setSavedVolume(parseFloat(storedVolume));
+      setCurrentVolume(parseFloat(storedVolume));
+      if (parseFloat(storedVolume) === 0) {
+        setIsMuted(true);
+      }
+    }
+  }, []);
+
+  const handleVolumeChange = (e) => {
+    const newVolume = parseFloat(e.target.value);
+    setCurrentVolume(newVolume);
+    updateVolume(newVolume);
+    setIsMuted(newVolume === 0);
+  };
+
+  const toggleMute = () => {
+    setIsMuted(!isMuted);
+    if (isMuted) {
+      setCurrentVolume(savedVolume);
+      updateVolume(savedVolume);
+    } else {
+      setSavedVolume(currentVolume);
+      setCurrentVolume(0);
+      updateVolume(0);
+    }
+  };
+
+  const updateVolume = (volume) => {
+    const lecteurAudio = document.getElementById('lecteurAudio');
+    lecteurAudio.volume = volume;
+    localStorage.setItem('savedVolume', volume);
+  };
+
+  const getVolumeIcon = () => {
+    if (isMuted || currentVolume === 0) {
+      return faVolumeXmark;
+    } else if (currentVolume > 0.5) {
+      return faVolumeHigh;
+    } else {
+      return faVolumeLow;
+    }
+  };
+
+  return (
+    <div className={isMobile ? 'volume-control-mobile' : 'volume-control'}>
+      <button id={isMobile ? 'muteVol-mobile' : 'muteVol'} onClick={toggleMute}>
+        <FontAwesomeIcon icon={getVolumeIcon()} />
+      </button>
+    <div className='slideVol'>
+      <label htmlFor="volume"></label>
+      <input
+        type="range"
+        id="volume"
+        min="0"
+        max="1"
+        step="0.1"
+        value={currentVolume}
+        onChange={handleVolumeChange}
+      />
+    </div>
+    </div>
+  );
+}
+
+export default VolumeControl;
+
+---
+
+###
+
 ## /src/AudioPlayer/ files

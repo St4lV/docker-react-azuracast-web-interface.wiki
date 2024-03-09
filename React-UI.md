@@ -151,7 +151,7 @@ function Header({ isMobile }) {
 export default Header;
 ```
 
-###AudioPlayer.js
+### AudioPlayer.js
 
 This component is a bus for every files in [*/src/AudioPlayer/*](https://github.com/St4lV/docker-react-azuracast-web-interface/wiki/React-UI#srcaudioplayer), it propagate **Is-Mobile** to next components.
 
@@ -178,3 +178,5 @@ export default AudioPlayer
 ```
 
 ## /src/Header/ files
+
+## /src/AudioPlayer/ files

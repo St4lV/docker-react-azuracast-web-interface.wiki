@@ -85,7 +85,7 @@ Once it's done you can safely run
 
 * **Cerbot SSL Certificates**
 
-**BEFORE READING THAT CHECK "*Problems i've encountered you'll probably have too*" SECTION FOR NGINX CONFIGURATION**
+**BEFORE READING THAT CHECK "*[Problems i've encountered you'll probably have too](https://github.com/St4lV/docker-react-azuracast-web-interface/wiki/Installing-the-project#problems-ive-encountered-youll-probably-have-too)*" SECTION FOR NGINX CONFIGURATION**
 
 Make sure you can access your **Azuracast** Instance and the **React UI** via http:// before running **Certbot**.
 
@@ -96,13 +96,74 @@ certbot --nginx -d example.com -d www.example.com -d radio.example.com
 ```
 After doing this you will easily adapt the **React UI** to your own webradio, please report any issues on this repository.
 
+## Utility scripts
 
+So at this point everything should work, **make sure to run your tests to verify if everything is fine before continuing !!!**
 
+On the infrastructure i use we reboot every day at 4:00AM, but when the server reboot Docker with React UI doesn't start himself, Azuracast updates have to be done manually, domain will expire in 3 months and you'll maybe forget to renew, and so we'll simply use a **crontab** that will run scripts **at reboot** and every **2 months** !
+
+### Crontab configuration:
+---
+
+* First run :
+```bash
+crontab -e
+```
+* And add this entry :
+```bash
+@reboot sh /root/start-at-boot.sh
+0 0 1 */2 * sh /root/certbotupdate.sh
+```
+first 0 0 are for minutes and hours, 1 for the first day of the Month, */2 is one time every 2 months, certificates expires at 3, and * is for handle any years.
+
+### Setup start-at-boot.sh:
+---
+
+* Create the **/root/start-at-boot.sh**, make sure to replace /root/ by the actual user if you're using this as a super user.
+```bash
+cd
+nano /root/start-at-boot.sh
+```
+* Now paste this script into the new created **start-at-boot.sh**:
+```bash
+#!/bin/sh
+echo "Initializing services..."
+echo "Initializing Azuracast.."
+cd /var/azuracast || exit
+./update-azuracast.sh
+echo "Initializing React UI..."
+cd /var/project-name || exit
+./update-script.sh 
+```
+* Don't forget to give perms to your script :
+```bash
+chmod +x /root/start-at-boot.sh
+```
+
+### Setup certbotupdate.sh:
+---
+* Create the **/root/certbotupdate.sh**, make sure to replace /root/ by the actual user if you're using this as a super user.
+```bash
+cd
+nano certbotupdate.sh
+```
+* Now paste this script into the new created **certbotupdate.sh**: 
+```bash
+#!/bin/bash
+echo "2" | certbot --nginx -d example.com -d www.example.com -d radio.example.com
+```
+*(don't forget to replace with your actual domains names matching with your ***enabled nginx conf file !!!***)*
+
+* Don't forget to give perms to your script :
+
+```bash
+chmod +x /root/start-at-boot.sh
+```
 
 ---
 ## Problems i've encountered you'll probably have too
 
-As said before, i'm using **Nginx** to redirect www.tirnatek.fr and tirnatek.fr to my **React UI** and radio.tirnatek.fr to **Azuracast**. If you install it after **Azuracast** you'll probably see **Nginx** unable to start and here is the solution :
+As said before, i'm using **Nginx** to redirect www.example.com and example.com to **React UI** and radio.example.com to **Azuracast**. If you install it after **Azuracast** you'll probably see **Nginx** unable to start and here is the solution :
 
 When installing **Azuracast** change http port to something else than 80, else it will make conflict with **Nginx**, i've personnaly used 81. If you change the listen port in **Nginx** config files **Certbot** will be unable to create the certificates.
 
@@ -116,7 +177,7 @@ Here is my nginx configuration file before certbot :
 ```nginx
 server {
     listen 80;
-    server_name tirnatek.fr www.tirnatek.fr;
+    server_name example.com www.example.com;
 
     location / {
         proxy_pass http://localhost:3000;
@@ -130,7 +191,7 @@ server {
 
 server {
     listen 80;
-    server_name radio.tirnatek.fr;
+    server_name radio.example.com;
 
     location / {
         proxy_pass http://localhost:81;
@@ -148,7 +209,7 @@ Make sure to adapt to your case and symlink your file from */etc/nginx/sites-ava
 
 ---
 
-### React UI components details
+### Next : React UI components details
 
 https://github.com/St4lV/docker-react-azuracast-web-interface/wiki/React-UI
 
